@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartTalk — Rule-Based Intelligent Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/smarttalk-logo.svg') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <img src="{{ url_for('static', filename='images/smarttalk-logo.svg') }}" alt="SmartTalk Logo" class="brand-logo" />
+          <div class="brand-text">
+            <span class="brand-name">SmartTalk</span>
+            <span class="brand-tag">Rule Engine v1.0</span>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="status-pill" id="backendStatusPill" title="Flask Rule Engine Status">
+        <span class="status-dot online" id="statusDot"></span>
+        <span id="statusText">Online · Python Engine</span>
+      </div>
+
+      <button id="sidebarNewChatBtn" class="btn btn-primary btn-block sidebar-cta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Start New Chat</span>
+      </button>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Home Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Chat Interface</span>
+        </button>
+        <button class="nav-item" data-page="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <span>Chat History</span>
+          <span class="nav-badge" id="navHistoryCount">0</span>
+        </button>
+        <button class="nav-item" data-page="how-it-works">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>How It Works</span>
+        </button>
+        <button class="nav-item" data-page="about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>About SmartTalk</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="quickThemeBtn" class="icon-pill" title="Toggle Dark/Light Mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="quickThemeLabel">Dark Mode</span>
+        </button>
+        <button id="quickSoundBtn" class="icon-pill" title="Toggle Sound Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span id="quickSoundLabel">Sound On</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Mobile Topbar -->
+      <header class="mobile-header">
+        <button id="openSidebarBtn" class="icon-btn" aria-label="Open navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="mobile-brand">
+          <img src="{{ url_for('static', filename='images/smarttalk-logo.svg') }}" alt="SmartTalk" />
+          <span>SmartTalk</span>
+        </div>
+        <button id="mobileNewChatBtn" class="icon-btn" title="Start New Chat" aria-label="Start New Chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </header>
+
+      <!-- PAGE 1: HOME DASHBOARD -->
+      <section id="page-dashboard" class="page active" aria-labelledby="dashHeading">
+        <div class="page-container">
+          <div class="hero-card glass-panel">
+            <div class="hero-content">
+              <div class="hero-top-row">
+                <div class="hero-badge">
+                  <span class="pulse-dot"></span>
+                  <span>Rule-Based Assistant · 100% Local Python</span>
+                </div>
+                <div class="live-clock" id="dashboardDateTime">--</div>
+              </div>
+              <h1 id="dashHeading" class="hero-title">Welcome to SmartTalk</h1>
+              <p id="dashboardGreeting" class="hero-subtitle">
+                Fast, deterministic responses powered by Python regex &amp; keyword rules — zero external AI APIs.
+              </p>
+              <div class="hero-actions">
+                <button id="dashStartChatBtn" class="btn btn-primary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span>Start New Chat</span>
+                </button>
+                <button id="dashSettingsBtn" class="btn btn-secondary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  <span>Settings</span>
+                </button>
+                <button class="btn btn-ghost" data-jump-page="how-it-works">
+                  <span>See How It Works</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-card glass-panel">
+              <div class="stat-icon teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Messages</span>
+                <strong class="stat-value" id="totalMessagesStat">0</strong>
+              </div>
+            </div>
+            <div class="stat-card glass-panel">
+              <div class="stat-icon cyan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Conversations</span>
+                <strong class="stat-value" id="totalConversationsStat">0</strong>
+              </div>
+            </div>
+            <div class="stat-card glass-panel">
+              <div class="stat-icon emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Rule Categories</span>
+                <strong class="stat-value">10 Active</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick-Access Suggestion Cards -->
+          <div class="section-block">
+            <div class="section-header">
+              <h2>Quick-Access Suggestions</h2>
+              <span class="section-hint">Click any card to ask SmartTalk immediately</span>
+            </div>
+            <div class="suggestion-cards-grid">
+              <button class="suggestion-card glass-panel" data-prompt="What is Python?">
+                <span class="card-tag">Programming</span>
+                <h3>What is Python?</h3>
+                <p>Explore why Python is ideal for backend web apps &amp; rule engines.</p>
+              </button>
+              <button class="suggestion-card glass-panel" data-prompt="Give me study tips">
+                <span class="card-tag">Education</span>
+                <h3>Give me study tips</h3>
+                <p>Proven techniques like Pomodoro, Active Recall &amp; Feynman method.</p>
+              </button>
+              <button class="suggestion-card glass-panel" data-prompt="Motivate me">
+                <span class="card-tag">Motivation</span>
+                <h3>Motivate me</h3>
+                <p>Get a fresh curated motivational quote and encouragement.</p>
+              </button>
+              <button class="suggestion-card glass-panel" data-prompt="Tell me a joke">
+                <span class="card-tag">Fun</span>
+                <h3>Tell me a joke</h3>
+                <p>Lighten the mood with a clean developer &amp; tech joke.</p>
+              </button>
+              <button class="suggestion-card glass-panel" data-prompt="What time is it?">
+                <span class="card-tag">Time &amp; Date</span>
+                <h3>What time is it?</h3>
+                <p>Fetch live local time and date directly from Python.</p>
+              </button>
+              <button class="suggestion-card glass-panel" data-prompt="How do you work?">
+                <span class="card-tag">Architecture</span>
+                <h3>How do you work?</h3>
+                <p>See how SmartTalk processes input without external AI.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recent Conversation History -->
+          <div class="section-block">
+            <div class="section-header">
+              <h2>Recent Conversations</h2>
+              <button class="text-link" data-jump-page="history">View All History →</button>
+            </div>
+            <div id="dashboardRecentList" class="recent-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: CHAT INTERFACE -->
+      <section id="page-chat" class="page chat-page" aria-label="Chat Interface">
+        <div class="chat-shell">
+          <div class="chat-topbar glass-panel">
+            <div class="chat-topbar-left">
+              <img src="{{ url_for('static', filename='images/smarttalk-logo.svg') }}" alt="SmartTalk" class="chat-avatar-sm" />
+              <div>
+                <h2 id="activeChatTitle" class="chat-title">New Conversation</h2>
+                <span class="chat-subtitle">
+                  <span class="status-dot online"></span> SmartTalk Rule Engine · Instant Local Replies
+                </span>
+              </div>
+            </div>
+            <div class="chat-topbar-actions">
+              <button id="chatNewBtn" class="btn btn-secondary btn-sm" title="Start a fresh conversation">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                <span class="hide-xs">New Chat</span>
+              </button>
+              <button id="chatExportBtn" class="btn btn-secondary btn-sm" title="Download conversation as TXT">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span class="hide-xs">Export TXT</span>
+              </button>
+              <button id="chatClearBtn" class="btn btn-danger-ghost btn-sm" title="Clear current conversation">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                <span class="hide-xs">Clear</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages Viewport -->
+          <div id="chatMessages" class="chat-messages" role="log" aria-live="polite"></div>
+
+          <!-- Quick Reply Bar -->
+          <div class="quick-replies-wrap">
+            <span class="quick-replies-label">Suggested:</span>
+            <div id="quickRepliesContainer" class="quick-replies"></div>
+          </div>
+
+          <!-- Input Composer -->
+          <div class="chat-composer glass-panel">
+            <div id="chatErrorBanner" class="chat-error-banner" role="alert" hidden></div>
+            <form id="chatForm" class="composer-row" novalidate>
+              <textarea
+                id="chatInput"
+                class="composer-input"
+                rows="1"
+                maxlength="500"
+                placeholder="Ask SmartTalk anything (e.g., 'What is Python?', 'Give me study tips', 'Tell me a joke')..."
+                aria-label="Message input"
+              ></textarea>
+              <button type="submit" id="sendBtn" class="btn btn-primary send-btn" aria-label="Send message">
+                <span class="send-btn-text">Send</span>
+                <svg class="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                <span class="btn-spinner" hidden></span>
+              </button>
+            </form>
+            <div class="composer-meta">
+              <span class="composer-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for new line</span>
+              <span id="charCounter" class="char-counter">0 / 500</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: CHAT HISTORY -->
+      <section id="page-history" class="page" aria-labelledby="historyHeading">
+        <div class="page-container">
+          <div class="page-header-row">
+            <div>
+              <h1 id="historyHeading" class="page-title">Chat History</h1>
+              <p class="page-subtitle">Search, resume, export as TXT, or manage your saved conversations.</p>
+            </div>
+            <button id="clearAllHistoryBtn" class="btn btn-danger-ghost">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              <span>Clear All History</span>
+            </button>
+          </div>
+
+          <div class="search-bar glass-panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="historySearchInput" placeholder="Search conversations by title or message content..." aria-label="Search chat history" />
+          </div>
+
+          <div id="historyList" class="history-grid"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: HOW IT WORKS -->
+      <section id="page-how-it-works" class="page" aria-labelledby="howHeading">
+        <div class="page-container">
+          <div class="page-header-row">
+            <div>
+              <h1 id="howHeading" class="page-title">How SmartTalk Works</h1>
+              <p class="page-subtitle">Transparent, deterministic rule-based architecture — no external AI APIs.</p>
+            </div>
+          </div>
+
+          <!-- Visual 7-Step Flowchart -->
+          <div class="glass-panel flowchart-card">
+            <h2 class="card-heading">7-Step Processing Pipeline</h2>
+            <div class="flowchart">
+              <div class="flow-step">
+                <span class="flow-num">1</span>
+                <strong>User Enters Message</strong>
+                <p>Input is validated for empty text and character limits in the browser.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <span class="flow-num">2</span>
+                <strong>Python Receives Input</strong>
+                <p>Flask's <code>/api/chat</code> endpoint accepts the JSON payload securely.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <span class="flow-num">3</span>
+                <strong>Text Preprocessing</strong>
+                <p>Whitespace is collapsed, apostrophes normalized, and text lowercased.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <span class="flow-num">4</span>
+                <strong>Keyword Matching</strong>
+                <p>Pre-compiled regex patterns with word boundaries (<code>\b</code>) scan tokens.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <span class="flow-num">5</span>
+                <strong>Rule Identification</strong>
+                <p>Priority <code>if-elif</code> conditions select the exact intent without collisions.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <span class="flow-num">6</span>
+                <strong>Predefined Response</strong>
+                <p>Curated replies, live date/time, or random quotes/jokes/facts are built.</p>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <span class="flow-num">7</span>
+                <strong>Response Displayed</strong>
+                <p>JSON returns to JavaScript and renders cleanly with typing animation.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Rule Inspector -->
+          <div class="glass-panel inspector-card">
+            <div class="inspector-header">
+              <div>
+                <h2 class="card-heading">Live Rule Pipeline Tester</h2>
+                <p class="page-subtitle">Test any phrase against the Python backend and inspect each preprocessing &amp; matching stage.</p>
+              </div>
+            </div>
+            <form id="inspectorForm" class="inspector-form">
+              <input type="text" id="inspectorInput" placeholder="Try: '  Hi there, WHAT is JavaScript?!  '" maxlength="500" />
+              <button type="submit" class="btn btn-primary">Inspect Rule</button>
+            </form>
+            <div id="inspectorResult" class="inspector-grid">
+              <div class="inspector-cell"><span>Raw Input</span><code id="inspRaw">—</code></div>
+              <div class="inspector-cell"><span>Preprocessed Text</span><code id="inspPre">—</code></div>
+              <div class="inspector-cell"><span>Extracted Tokens</span><code id="inspTokens">—</code></div>
+              <div class="inspector-cell"><span>Matched Rule ID</span><code id="inspRule">—</code></div>
+              <div class="inspector-cell"><span>Matched Pattern</span><code id="inspPhrase">—</code></div>
+              <div class="inspector-cell"><span>Category</span><code id="inspCat">—</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: ABOUT SMARTTALK -->
+      <section id="page-about" class="page" aria-labelledby="aboutHeading">
+        <div class="page-container">
+          <div class="page-header-row">
+            <div>
+              <h1 id="aboutHeading" class="page-title">About SmartTalk</h1>
+              <p class="page-subtitle">A modern SaaS-grade rule-based chatbot built with Python, Flask, and Vanilla JS.</p>
+            </div>
+          </div>
+
+          <div class="about-grid">
+            <div class="glass-panel info-card">
+              <h2>Project Architecture</h2>
+              <p>
+                SmartTalk separates HTTP routing (<code>app.py</code>) from its deterministic NLP rule engine
+                (<code>chatbot.py</code>) and knowledge base (<code>rules.py</code>). Every response is generated
+                locally on your machine with zero reliance on external AI APIs.
+              </p>
+              <ul class="feature-list">
+                <li><strong>Backend:</strong> Python 3 + Flask + compiled Regular Expressions</li>
+                <li><strong>Frontend:</strong> Semantic HTML5, Glassmorphic CSS3, Vanilla ES6 JavaScript</li>
+                <li><strong>Persistence:</strong> Browser LocalStorage for chat history &amp; preferences</li>
+                <li><strong>Reliability:</strong> Word-boundary guards prevent false keyword triggers</li>
+              </ul>
+            </div>
+
+            <div class="glass-panel info-card">
+              <h2>Supported Knowledge Categories</h2>
+              <p>Click any category prompt below to try it live in the Chat Interface:</p>
+              <div class="category-chips">
+                <button class="chip-btn" data-prompt="Good morning">A. Greetings</button>
+                <button class="chip-btn" data-prompt="Who are you?">B. Introduction</button>
+                <button class="chip-btn" data-prompt="What can you do?">C. General Questions</button>
+                <button class="chip-btn" data-prompt="What is JavaScript?">D. Programming</button>
+                <button class="chip-btn" data-prompt="How to prepare for exams?">E. Education</button>
+                <button class="chip-btn" data-prompt="Give me a motivational quote">F. Motivation</button>
+                <button class="chip-btn" data-prompt="What is today's date?">G. Time &amp; Date</button>
+                <button class="chip-btn" data-prompt="Give me a fun fact">H. Fun Conversations</button>
+                <button class="chip-btn" data-prompt="Thank you">I. Farewell</button>
+                <button class="chip-btn" data-prompt="What is the capital of Mars?">J. Fallback Test</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 6: SETTINGS -->
+      <section id="page-settings" class="page" aria-labelledby="settingsHeading">
+        <div class="page-container">
+          <div class="page-header-row">
+            <div>
+              <h1 id="settingsHeading" class="page-title">Settings</h1>
+              <p class="page-subtitle">Customize SmartTalk's appearance, audio feedback, and stored conversation data.</p>
+            </div>
+          </div>
+
+          <div class="settings-list">
+            <div class="setting-row glass-panel">
+              <div class="setting-info">
+                <h3>Appearance Theme</h3>
+                <p>Switch between Deep Midnight Navy (Dark) and crisp Daylight Teal (Light).</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingThemeToggle" />
+                <span class="slider"></span>
+                <span class="switch-label" id="settingThemeText">Dark Mode</span>
+              </label>
+            </div>
+
+            <div class="setting-row glass-panel">
+              <div class="setting-info">
+                <h3>Sound Notifications</h3>
+                <p>Play a subtle synthesized chime when SmartTalk sends a reply.</p>
+              </div>
+              <div class="setting-controls">
+                <button id="testSoundBtn" class="btn btn-secondary btn-sm">Test Sound</button>
+                <label class="switch">
+                  <input type="checkbox" id="settingSoundToggle" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-row glass-panel">
+              <div class="setting-info">
+                <h3>Typing Animation</h3>
+                <p>Display a brief realistic typing indicator before SmartTalk replies.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settingTypingToggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row glass-panel danger-zone">
+              <div class="setting-info">
+                <h3>Clear All Chat History</h3>
+                <p>Permanently remove all saved conversations from browser LocalStorage.</p>
+              </div>
+              <button id="settingsClearHistoryBtn" class="btn btn-danger">Clear All Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
